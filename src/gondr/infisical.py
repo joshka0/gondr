@@ -59,6 +59,7 @@ def http(base, method, path, token=None, query=None, body=None, allow=()):
     die(f"{method} {path} -> HTTP 429")
 
 
+# Why: Infisical only, one Universal Auth login (rejected a pluggable multi-store backend and user CLI login); re-open if a second secret store is adopted.
 class Client:
     def __init__(self, cfg, project):
         self.cfg, self.project, self.token = cfg, project, None
