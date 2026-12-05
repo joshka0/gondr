@@ -20,6 +20,7 @@ description: "Use, store, or mint secrets and cloud credentials without seeing v
 - `find` and `check` exit 1 when they report a gap. That is a result, not a failure of `gondr`.
 - `gondr ls [path]`, `gondr where <KEY>`: key names, imports, and owner folders.
 - `gondr run -- <cmd>` injects the folder's secrets.
+- An MCP server that takes a bearer key: set its client's `headersHelper` to `~/repos/personal/gondr/skills/gondr/scripts/mcp-bearer-header <folder> <KEY>`. It prints the `Authorization` header JSON on each connect, so no config file holds the key.
 
 ## Store a value
 

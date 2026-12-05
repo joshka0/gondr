@@ -1,0 +1,34 @@
+#!/bin/sh
+# Print {"Authorization":"Bearer <value>"} for an MCP client's headersHelper
+# (Claude Code runs it on every connect and sends the header).
+# Why: vendor MCP keys stay in gondr, never in a client config file.
+# Usage: mcp-bearer-header <gondr folder> <KEY>
+set -eu
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: mcp-bearer-header <gondr folder> <KEY>" >&2
+  exit 2
+fi
+case "$2" in
+  '' | *[!A-Z0-9_]*)
+    echo "mcp-bearer-header: key name must be A-Z, 0-9 or _" >&2
+    exit 2
+    ;;
+esac
+
+PATH="$HOME/.local/bin:$PATH"
+# shellcheck disable=SC2016 # Why: the inner script expands in its own shell.
+exec gondr run --path "$1" -- /bin/sh -c '
+  v=$(printenv "$1" || true)
+  if [ -z "$v" ]; then
+    echo "mcp-bearer-header: $1 is empty or missing" >&2
+    exit 3
+  fi
+  case "$v" in
+    *[!A-Za-z0-9._~+/=-]*)
+      echo "mcp-bearer-header: $1 holds characters a bearer token cannot" >&2
+      exit 3
+      ;;
+  esac
+  printf "{\"Authorization\":\"Bearer %s\"}\n" "$v"
+' mcp-bearer-header "$2"
